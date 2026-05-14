@@ -1,34 +1,57 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Save, X } from "lucide-react";
+import { getProductoById, updateProducto } from "../../services/api";
 
 export default function EditProduct() {
   const navigate = useNavigate();
   const { id } = useParams();
-
-  // Mock data - en producción esto vendría de la base de datos
+  const productId = id ? parseInt(id, 10) : null;
   const [formData, setFormData] = useState({
-    name: "Balón Adidas",
-    category: "Fútbol",
-    price: "50000",
-    quantity: "20",
+    nombre: "",
+    categoria: "",
+    precio: "",
+    stock: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Aquí iría la lógica para actualizar el producto
-    alert("Producto actualizado exitosamente");
-    navigate("/app/inventory");
+  useEffect(() => {
+    if (productId) {
+      fetchProduct();
+    }
+  }, [productId]);
+
+  const fetchProduct = async () => {
+    if (!productId) return;
+    try {
+      const product = await getProductoById(productId);
+      setFormData({
+        nombre: product.nombre,
+        categoria: product.categoria ?? "",
+        precio: product.precio.toString(),
+        stock: product.stock.toString(),
+      });
+    } catch (error) {
+      console.error("Error fetching product:", error);
+    }
   };
 
-  const categories = [
-    "Fútbol",
-    "Baloncesto",
-    "Tenis",
-    "Calzado",
-    "Ropa",
-    "Accesorios",
-  ];
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!productId) return;
+    try {
+      await updateProducto(productId, {
+        nombre: formData.nombre,
+        categoria: formData.categoria,
+        precio: parseFloat(formData.precio),
+        stock: parseInt(formData.stock),
+      });
+      alert("Producto actualizado exitosamente");
+      navigate("/app/inventory");
+    } catch (error) {
+      console.error("Error updating product:", error);
+      alert("Error al actualizar el producto");
+    }
+  };
 
   return (
     <div className="p-8">
@@ -48,9 +71,9 @@ export default function EditProduct() {
             </label>
             <input
               type="text"
-              value={formData.name}
+              value={formData.nombre}
               onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
+                setFormData({ ...formData, nombre: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
               required
@@ -59,29 +82,25 @@ export default function EditProduct() {
 
           <div>
             <label className="block font-semibold mb-2">Categoría</label>
-            <select
-              value={formData.category}
+            <input
+              type="text"
+              value={formData.categoria}
               onChange={(e) =>
-                setFormData({ ...formData, category: e.target.value })
+                setFormData({ ...formData, categoria: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
+              placeholder="Ej: Ropa deportiva"
               required
-            >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
             <label className="block font-semibold mb-2">Precio</label>
             <input
               type="number"
-              value={formData.price}
+              value={formData.precio}
               onChange={(e) =>
-                setFormData({ ...formData, price: e.target.value })
+                setFormData({ ...formData, precio: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
               required
@@ -89,12 +108,12 @@ export default function EditProduct() {
           </div>
 
           <div>
-            <label className="block font-semibold mb-2">Cantidad</label>
+            <label className="block font-semibold mb-2">Stock</label>
             <input
               type="number"
-              value={formData.quantity}
+              value={formData.stock}
               onChange={(e) =>
-                setFormData({ ...formData, quantity: e.target.value })
+                setFormData({ ...formData, stock: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
               required

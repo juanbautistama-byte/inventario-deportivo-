@@ -6,13 +6,13 @@ export default function Dashboard() {
       label: "Productos",
       value: "156",
       icon: Package,
-      color: "#FFD700",
+      color: "#d2d2be",
     },
     {
       label: "Categorías",
       value: "12",
       icon: ShoppingBag,
-      color: "#D32F2F",
+      color: "#f50909",
     },
     {
       label: "Usuarios",
@@ -24,7 +24,7 @@ export default function Dashboard() {
       label: "Ventas del mes",
       value: "$2.5M",
       icon: TrendingUp,
-      color: "#D32F2F",
+      color: "#cf1818",
     },
   ];
 

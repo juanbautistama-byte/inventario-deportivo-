@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router";
 import { Home, Package, Users, LogOut } from "lucide-react";
 
@@ -5,8 +6,15 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  useEffect(() => {
+    if (!sessionStorage.getItem("usuarioLogueado")) {
+      navigate("/", { replace: true });
+    }
+  }, [navigate]);
+
   const handleLogout = () => {
-    navigate("/");
+    sessionStorage.removeItem("usuarioLogueado");
+    navigate("/", { replace: true });
   };
 
   const menuItems = [

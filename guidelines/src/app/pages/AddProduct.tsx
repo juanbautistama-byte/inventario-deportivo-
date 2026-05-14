@@ -1,31 +1,33 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Save, X } from "lucide-react";
+import { createProducto } from "../../services/api";
 
 export default function AddProduct() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name: "",
-    category: "",
-    price: "",
-    quantity: "",
+    nombre: "",
+    categoria: "",
+    precio: "",
+    stock: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Aquí iría la lógica para guardar el producto
-    alert("Producto agregado exitosamente");
-    navigate("/app/inventory");
+    try {
+      await createProducto({
+        nombre: formData.nombre,
+        categoria: formData.categoria,
+        precio: parseFloat(formData.precio),
+        stock: parseInt(formData.stock),
+      });
+      alert("Producto agregado exitosamente");
+      navigate("/app/inventory");
+    } catch (error) {
+      console.error("Error creating product:", error);
+      alert("Error al agregar el producto");
+    }
   };
-
-  const categories = [
-    "Fútbol",
-    "Baloncesto",
-    "Tenis",
-    "Calzado",
-    "Ropa",
-    "Accesorios",
-  ];
 
   return (
     <div className="p-8">
@@ -39,9 +41,9 @@ export default function AddProduct() {
             </label>
             <input
               type="text"
-              value={formData.name}
+              value={formData.nombre}
               onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
+                setFormData({ ...formData, nombre: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
               placeholder="Ej: Balón Adidas"
@@ -51,30 +53,25 @@ export default function AddProduct() {
 
           <div>
             <label className="block font-semibold mb-2">Categoría</label>
-            <select
-              value={formData.category}
+            <input
+              type="text"
+              value={formData.categoria}
               onChange={(e) =>
-                setFormData({ ...formData, category: e.target.value })
+                setFormData({ ...formData, categoria: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
+              placeholder="Ej: Ropa deportiva"
               required
-            >
-              <option value="">Selecciona una categoría</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
             <label className="block font-semibold mb-2">Precio</label>
             <input
               type="number"
-              value={formData.price}
+              value={formData.precio}
               onChange={(e) =>
-                setFormData({ ...formData, price: e.target.value })
+                setFormData({ ...formData, precio: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
               placeholder="50000"
@@ -83,12 +80,12 @@ export default function AddProduct() {
           </div>
 
           <div>
-            <label className="block font-semibold mb-2">Cantidad</label>
+            <label className="block font-semibold mb-2">Stock</label>
             <input
               type="number"
-              value={formData.quantity}
+              value={formData.stock}
               onChange={(e) =>
-                setFormData({ ...formData, quantity: e.target.value })
+                setFormData({ ...formData, stock: e.target.value })
               }
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#FFD700] focus:outline-none transition-colors"
               placeholder="20"
